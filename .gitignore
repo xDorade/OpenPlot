@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+diagnostics/
+.DS_Store
+*.json
+*.log
+*.nc
+*.zip
+*.webp
+*.dylib
+*.app/
+*.pyc
+.env*
+Test-*/
+CricutDevice*
+crashpad*

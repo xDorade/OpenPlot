@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict')
+const html = require('node:fs').readFileSync('openplot/studio.html', 'utf8')
+const script = html.split('<script>')[1].split('</script>')[0]
+new Function(script)
+const {plan,gcode} = new Function(script.slice(script.indexOf('function inside('),script.indexOf('function planned('))+';return {plan,gcode}')()
+const square=(a,b)=>[[a,a],[b,a],[b,b],[a,b],[a,a]]
+const job=plan([square(0,20),square(5,15)],2,600)
+assert.deepEqual(job.order,[2,1])
+assert.equal(job.total,240)
+assert.equal(job.paths.length,4)
+assert.ok(gcode(job,2,0,100).includes('G0 X5.0000 Y160.0000'))
+assert.throws(()=>plan([square(0,200)],1,600))
+assert.throws(()=>plan([square(0,20).slice(1)],1,600))
+assert.throws(()=>gcode(job,0,2,100))
+console.log('Planner checks passed')

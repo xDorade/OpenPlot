@@ -1,0 +1,330 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenPlot Studio</title>
+<style>:root{color-scheme:dark;--cream:#ffedd7;--line:#534838;--sage:#add1b8;--dim:#c4b8a6;--pine:#123e34;--earth:#100904}
+*{box-sizing:border-box}
+body{margin:0;background:var(--earth);color:var(--cream);font:400 14px/1.26 Inter,"Helvetica Neue",Arial,sans-serif;font-feature-settings:"ss01";font-variant-numeric:tabular-nums}
+header,section,header span,footer{display:flex;align-items:center;gap:12px}
+header{height:68px;padding:0 3vw;border-bottom:1px dashed var(--line);justify-content:space-between;position:sticky;top:0;background:var(--earth);z-index:3}
+header span{font-size:24px;font-weight:500}
+header i{display:block;width:24px;height:24px;border:1px solid var(--sage);border-radius:50%;background:linear-gradient(135deg,transparent 48%,var(--sage) 49%)}
+header small,summary,button,.file,label,#caption,footer{font-size:12px;text-transform:uppercase;font-weight:500}
+header small,footer,label,#caption{color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(232px,1fr) minmax(332px,2fr) minmax(246px,1fr);max-width:1640px;margin:auto;min-height:calc(100vh - 116px)}
+aside,article{min-width:0;padding:clamp(18px,2.4vw,41px)}
+aside:first-child{border-right:1px dashed var(--line)}
+aside:last-child{border-left:1px dashed var(--line)}
+h2{font-size:clamp(24px,2.5vw,41px);font-weight:500;text-transform:uppercase;margin:0 0 24px;line-height:1.09}
+h3{font-size:18px;font-weight:500;text-transform:uppercase;margin:0 0 18px}
+p{white-space:pre-line;overflow-wrap:anywhere;line-height:1.5;color:var(--dim);margin:14px 0}
+p:empty{display:none}
+button,.file,select,input{font-family:inherit;color:var(--cream);background:transparent;display:block;width:100%;min-width:0}
+button,.file{cursor:pointer;text-align:center;border:1px solid #aa9b85;border-radius:36px;padding:11px 9px;line-height:1.25}
+.primary{background:var(--pine);border-color:#467461}
+#simulate{background:#382416;border-color:#88674d}
+button:hover:enabled,.file:hover{border-color:var(--sage);color:var(--sage)}
+button:disabled,fieldset:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--sage);outline-offset:3px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+section{margin-bottom:18px}section label{flex:1;min-width:0}
+input,select{border:none;border-bottom:1px solid #827464;border-radius:0;font-size:18px;padding:8px 0;font-weight:400}
+select{font-size:15px;margin-bottom:16px;text-overflow:ellipsis}
+#clear,#scan,#stop{border:0;text-decoration:underline;text-underline-offset:4px;color:var(--dim)}
+#live{color:var(--sage)}
+#namebox{margin:12px 0 24px;color:var(--sage)}
+#namebox,#pathstats,#result{font-size:14px}
+#mat{width:min(94%,max(248px,calc((100vh - 242px)*.69)),560px);aspect-ratio:114/165;position:relative;background-color:#f5efdf;background-image:linear-gradient(#bac7b8 1px,transparent 1px),linear-gradient(90deg,#bac7b8 1px,transparent 1px);background-size:8.77193% 6.060606%;border-radius:12px;outline:10px solid #406a56;overflow:hidden}
+article{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;background:#111b14}
+#caption{margin:0}
+#art{position:absolute;touch-action:none;cursor:move;outline:1px dashed #406a56;user-select:none}
+#hint{position:absolute;top:46%;width:100%;text-align:center;color:#345543;text-transform:uppercase;font-size:13px}
+#preview{pointer-events:none}
+#simulation,details{margin-top:24px;border-top:1px dashed var(--line);padding-top:24px}
+summary{cursor:pointer;color:var(--sage);margin-bottom:14px}
+#warn{color:#ffb481}
+footer{padding:12px 3vw;border-top:1px dashed var(--line);min-height:48px}
+[hidden]{display:none!important}
+@media(max-width:900px){main{grid-template-columns:1fr 1fr}article{grid-column:1/-1;grid-row:1}aside:last-child{border:0}header{height:54px}header span{font-size:18px}}
+@media(max-width:540px){main{display:flex;flex-direction:column}article{order:-1}aside:first-child{border:0;border-bottom:1px dashed var(--line)}header small{font-size:10px}#mat{width:min(88%,250px)}}
+
+:root{color-scheme:light;--earth:#fff;--cream:#163f35;--dim:#625949;--sage:#166348;--line:#d6cdbd}
+article{background:#f5f7f2}
+.primary,#simulate{color:#fff}
+#simulate{background:#775038}
+.primary:hover:enabled,#simulate:hover:enabled{color:white;filter:brightness(1.13)}
+#mat{background-color:#fff;outline-color:#89b59f}
+#warn{color:#9e361d}
+#events{font-size:13px;max-height:140px;overflow:auto}
+#save{margin:12px 0}
+</style>
+<header><span><i></i>OPENPLOT</span><small>Studio 0.9.0 Alpha · Joy 2</small></header>
+<main><aside><h2>Artwork</h2><button class="primary" id="openfile">＋ Open SVG</button><input hidden id="svgfile" type="file" accept=".svg"><p id="namebox">No file loaded</p><fieldset id="edit" disabled><section><label>Width · mm<input id="w" type="number" step=".1" min=".1"></label><label>Height · mm<input id="h" type="number" step=".1" min=".1"></label></section><section><label>X · mm<input id="x" type="number" step=".1"></label><label>Y · mm<input id="y" type="number" step=".1"></label></section><button id="center">Center</button></fieldset><p id="warn"></p><button id="clear">Remove artwork</button><h3>Cut planning</h3>
+<section><label>Passes<input type="number" id="passes" value="1" min="1" max="5"></label><label>mm/min<input type="number" id="feed" value="600" min="1" max="3000"></label></section>
+<button id="job">Save cut plan</button>
+<details><summary>XYZ export · other machines</summary>
+<p>Only for compatible XYZ controllers. Incompatible with Joy 2. Lower-left origin, positive Z up. Verify machine limits first.</p>
+<section><label>Raised Z · mm<input type="number" step="any" id="up"></label><label>Lowered Z · mm<input type="number" step="any" id="down"></label></section>
+<label>Z feed · mm/min<input type="number" id="zf"></label>
+<button id="nc">Save G-code</button></details><p id="jobmsg" aria-live="polite"></p>
+</aside>
+<article><div id="mat"><span id="hint">Drop SVG here</span><img id="art" draggable="false" hidden alt="Artwork"><canvas id="preview" width="684" height="990" hidden style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></canvas></div><p id="caption">Virtual mat · 114 × 165 mm · 10 mm grid</p>
+</article>
+<aside><h2>Joy 2</h2>
+<h3>Test cut · 20 × 20 mm</h3>
+<p>Fixed template with a 10 mm hole. This disconnects OpenPlot and opens Design Space. Import the file manually.</p>
+<button class="primary" id="sendtest">Prepare Design Space test</button>
+<p id="transfer" role="status"></p><button id="copyfile" hidden>Copy file path</button>
+<p>Check artwork and material before loading the mat. The Joy 2 may start immediately.</p>
+<h3>Bluetooth diagnostics</h3><select id="devices" aria-label="Device"></select><button class="primary" id="link" disabled>Connect and monitor</button><p id="live"></p><p id="events"></p><button id="save" disabled>Save log</button><button id="scan">Scan for devices</button>
+<div id="simulation"><h3>Simulation</h3><button id="simulate">Simulate paths</button><button id="stop">Reset</button><p id="pathstats"></p></div>
+<h3>Output</h3><button class="primary" id="export">Save cut SVG</button><p id="feedback" aria-live="polite"></p><p>For manual import. Direct Bluetooth cutting is unavailable.</p><details id="diag"><summary>Bluetooth diagnostics</summary><button id="check" disabled>Test connection 3 times</button><p id="result" aria-live="polite"></p><button id="openreport" style="margin-top:10px">Open report</button><input hidden type="file" id="report" accept=".json"></details></aside></main>
+<footer>Local preview · No cutting commands sent</footer>
+<script>
+const $=id=>document.getElementById(id), art=$('art'),mat=$('mat')
+let ratio=1,url,drag,revision=0
+function num(k){return Number($(k).value)}
+function put(k,v){$(k).value=+v.toFixed(3)}
+function render(){resetPreview();
+ let [w,h,x,y]=['w','h','x','y'].map(num)
+ if(![w,h,x,y].every(Number.isFinite)||w<=0||h<=0||['w','h','x','y'].some(k=>!$(k).value)){ $('warn').textContent='Enter valid dimensions.';return }
+ Object.assign(art.style,{width:w/1.14+'%',height:h/1.65+'%',left:x/1.14+'%',top:y/1.65+'%'})
+ $('warn').textContent=x<0||y<0||x+w>114.001||y+h>165.001?'Artwork extends beyond the mat.':''
+}
+function center(){put('x',(114-num('w'))/2);put('y',(165-num('h'))/2);render()}
+$('center').onclick=center
+for(let k of ['w','h','x','y'])$(k).oninput=()=>{if(num(k)>0){if(k==='w')put('h',num(k)/ratio);if(k==='h')put('w',num(k)*ratio)}render()}
+function mm(s){let m=/^([\d.]+)(mm|cm|in|pt|px)?$/.exec((s||'').trim());return m?Number(m[1])*({mm:1,cm:10,in:25.4,pt:25.4/72,px:25.4/96}[m[2]||'px']):0}
+async function load(file){
+ if(!file)return
+ try{
+ if(file.size>3000000)throw Error('Maximum file size is 3 MB.')
+ let text=await file.text()
+ if(/<!DOCTYPE|<!ENTITY/i.test(text))throw Error('Save the SVG without a DTD.')
+ let root=new DOMParser().parseFromString(text,'image/svg+xml').documentElement
+ if(root.localName!=='svg'||root.namespaceURI!=='http://www.w3.org/2000/svg'||root.querySelector('script,foreignObject,animate,animateTransform,set'))throw Error('Choose a static SVG.')
+ let v=(root.getAttribute('viewBox')||'').trim().split(/[ ,]+/).map(Number)
+ let w=mm(root.getAttribute('width')),h=mm(root.getAttribute('height')),r=v[2]/v[3]
+ if(!w&&!h){w=v[2]*25.4/96;h=v[3]*25.4/96}
+ if(!w)w=h*r;if(!h)h=w/r
+ if(!(w>=.1&&h>=.1&&w<1e5&&h<1e5))throw Error('Missing or invalid dimensions.')
+ let next=URL.createObjectURL(new Blob([text],{type:'image/svg+xml'})),test=new Image();test.src=next;await test.decode()
+ if(url)URL.revokeObjectURL(url);url=next;art.src=url;art.hidden=false;$('hint').hidden=true;$('edit').disabled=false
+ geometry=root;ratio=w/h;put('w',w);put('h',h);$('namebox').textContent=file.name+' · proportional';center()
+ }catch(e){$('warn').textContent=e.message}
+}
+$('svgfile').onchange=e=>{load(e.target.files[0]);e.target.value=''}
+mat.ondragover=e=>e.preventDefault();mat.ondrop=e=>{e.preventDefault();load(e.dataTransfer.files[0])}
+$('clear').onclick=()=>{resetPreview();if(url)URL.revokeObjectURL(url);art.hidden=true;$('hint').hidden=false;$('edit').disabled=true;$('namebox').textContent='No file loaded';$('warn').textContent='';for(let k of ['w','h','x','y'])$(k).value=''}
+art.onpointerdown=e=>{drag=[e.clientX,e.clientY,num('x'),num('y')];art.setPointerCapture(e.pointerId)}
+art.onlostpointercapture=()=>drag=null
+art.onpointermove=e=>{if(drag){put('x',drag[2]+(e.clientX-drag[0])*114/mat.clientWidth);put('y',drag[3]+(e.clientY-drag[1])*165/mat.clientHeight);render()}}
+$('openfile').onclick=()=>$('svgfile').click()
+const out=$('result'),list=$('devices')
+function show(data,title){
+ if(Array.isArray(data.events)){out.textContent='Saved log\n'+data.events.map(e=>e.seconds+' s · '+e.event).join('\n');return}
+ let s=data.summary
+ if(!s)throw Error('Select a report from version 0.2 or later.')
+ out.textContent=[title,'Connections '+s.connections+'/'+s.attempts,'UART profile '+s.uart_profiles_complete+'/'+s.attempts,...Object.entries({manufacturer:'Manufacturer',model:'Reported model',hardware:'Hardware',firmware:'Firmware',software:'Software'}).map(([k,n])=>n+' · '+(s.info[k].values.join(', ')||'—')), ...data.runs.filter(r=>r.error_type).map(r=>r.error_type),data.filename?'Saved in diagnostics/'+data.filename:''].join('\n')
+}
+$('openreport').onclick=()=>$('report').click()
+$('report').onchange=async e=>{if(!e.target.files.length)return;revision++;try{show(JSON.parse(await e.target.files[0].text()),'Saved report · historical data')}catch(err){out.textContent=err.message}e.target.value=''}
+async function run(scan){
+ busy=true;buttons();let id=++revision
+ $('scan').disabled=$('check').disabled=list.disabled=true
+ if(scan)list.replaceChildren(new Option("Scanning …",""))
+ out.textContent=scan?'Scanning …':'Testing three connections …'
+ try{
+ let data=await (await fetch('/'+(scan?'scan':'check/'+list.value),{method:'POST',headers:{'X-OpenPlot':'__TOKEN__'}})).json()
+ if(data.error)throw Error(data.error)
+ if(scan){list.replaceChildren();if(!data.length)$( "diag" ).open=true;data.forEach((v,i)=>list.add(new Option(v,i)));if(id===revision)out.textContent=data.length?'Select your device to test.':'No Cricut found. Close Design Space and check Bluetooth.'}
+ else if(id===revision)show(data,'Current test')
+ }catch(e){if(scan)list.replaceChildren();$('diag').open=true;if(id===revision)out.textContent='Diagnostic error · '+e.message}
+ finally{busy=false;buttons()}
+}
+let busy=false,online=false
+async function api(path){
+ const r=await fetch('/'+path,{method:'POST',headers:{'X-OpenPlot':'__TOKEN__'}})
+ const obj=await r.json()
+ if(obj.error)throw Error(obj.error)
+ return obj
+}
+let testfile=''
+$('sendtest').onclick=async()=>{
+ busy=true;buttons()
+ $('copyfile').hidden=true
+ $('transfer').textContent='Preparing file …'
+ try{
+ const r=await api('testfile')
+ testfile=r.file
+ $('transfer').textContent=['File ready. Select Upload in Design Space. No job sent.',...r.warnings,testfile].join('\n')
+ $('copyfile').hidden=false
+ }catch(e){$('transfer').textContent='Preparation failed · '+e.message}
+ finally{busy=false;await live()}
+}
+$('copyfile').onclick=async()=>{
+ try{await navigator.clipboard.writeText(testfile);$('transfer').textContent='Path copied. In the file picker press ⇧⌘G and paste with ⌘V. No job sent.'}
+ catch(e){$('transfer').textContent='Copy path manually · '+testfile}
+}
+function buttons(){
+ $('sendtest').disabled=busy
+ $('scan').disabled=list.disabled=busy||online
+ $('check').disabled=busy||online||!list.length
+ $('link').disabled=busy||(!online&&!list.length)
+ $('link').textContent=online?'Disconnect':'Connect and monitor'
+}
+let lastStatus
+$('save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(lastStatus,null,2)],{type:'application/json'}))
+ a.download='OpenPlot_BLE_09.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+async function live(){
+ try{
+ let s=await api('status')
+ lastStatus=s
+ $('save').disabled=!s.events.length
+ $('events').textContent=s.events.slice(-3).map(e=>e.seconds+' s · '+e.event).join('\n')
+ online=s.active
+ $('live').textContent=s.state+' · '+s.seconds+' s · Drops '+s.losses+(s.info.model?'\nModel '+s.info.model+' · Firmware '+s.info.firmware:'')
+ }catch(e){$('live').textContent='Local server unavailable';online=false}
+ buttons()
+}
+$('link').onclick=async()=>{
+ busy=true;buttons()
+ try{await api(online?'disconnect':'connect/'+list.value);out.textContent=''}
+ catch(e){$('diag').open=true;out.textContent=e.message}
+ finally{busy=false;await live()}
+}
+$('scan').onclick=()=>run(true);$('check').onclick=()=>run(false)
+async function poll(){await live();setTimeout(poll,1500)}
+live().then(()=>{setTimeout(poll,1500)})
+let geometry=null,frame
+const canvas=$('preview'),ctx=canvas.getContext('2d')
+function resetPreview(){
+ $('jobmsg').textContent='';$('feedback').textContent=""
+ cancelAnimationFrame(frame);canvas.hidden=true;$('pathstats').textContent=''
+}
+function inside([x,y],poly){
+ let hit=false
+ for(let i=1;i<poly.length;i++){
+  const [a,b]=poly[i-1],[c,d]=poly[i]
+  if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit
+ }
+ return hit
+}
+function plan(lines,passes,feed){
+ if(!Number.isInteger(passes)||passes<1||passes>5||!Number.isFinite(feed)||feed<1||feed>3000)throw Error('Choose 1–5 passes and 1–3000 mm/min.')
+ const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+ for(const l of lines){
+  if(l.length<4||dist(l[0],l.at(-1))>.001||l.some(([x,y])=>!Number.isFinite(x+y)||x<0||y<0||x>114||y>165))throw Error('Use closed contours inside the mat.')
+ }
+ let todo=lines.map((l,i)=>({l,i,depth:lines.filter(q=>q!==l&&inside(l[0],q)).length})),pos=[0,0],paths=[],order=[],travel=0,total=0
+ while(todo.length){
+  const depth=Math.max(...todo.map(t=>t.depth))
+  let best=Infinity,item,k
+  for(const t of todo)if(t.depth===depth)for(let j=0;j<t.l.length-1;j++){
+   const d=dist(pos,t.l[j]);if(d<best){best=d;item=t;k=j}
+  }
+  todo.splice(todo.indexOf(item),1)
+  let l=item.l.slice(0,-1);l=l.slice(k).concat(l.slice(0,k));l.push(l[0])
+  order.push(item.i+1);travel+=best;pos=l[0]
+  for(let i=1;i<l.length;i++)total+=passes*dist(l[i-1],l[i])
+  for(let j=0;j<passes;j++)paths.push(l)
+ }
+ return {paths,order,travel,total,passes,feed}
+}
+function gcode(job,up,down,zfeed){
+ if(![up,down,zfeed].every(Number.isFinite)||up<=down||zfeed<=0)throw Error('Raised Z must exceed lowered Z. Use a positive Z feed rate.')
+ const xy=([x,y])=>'X'+x.toFixed(4)+' Y'+(165-y).toFixed(4)
+ let lift='G1 Z'+up.toFixed(4)+' F'+zfeed
+ let out=['(OpenPlot 0.9.0-alpha - offline XYZ - NOT Cricut Joy 2)','G21 G90 G94 G17',lift]
+ for(const l of job.paths){
+  out.push('G0 '+xy(l[0]),'G1 Z'+down.toFixed(4)+' F'+zfeed)
+  for(let i=1;i<l.length;i++)out.push('G1 '+xy(l[i])+(i===1?' F'+job.feed:''))
+  out.push(lift)
+ }
+ return out.concat('M2','').join('\n')
+}
+
+function planned(){
+ return plan(calculate().paths,num('passes'),num('feed'))
+}
+for(const id of ['passes','feed','up','down','zf'])$(id).oninput=resetPreview
+for(const id of ['job','nc'])$(id).onclick=()=>{
+ try{
+ const job=planned(),nc=id==='nc'
+ if(nc&&['up','down','zf'].some(k=>!$(k).value))throw Error('Enter all three Z settings.')
+ const text=nc?gcode(job,num('up'),num('down'),num('zf')):JSON.stringify({units:'mm',origin:'top-left',yAxis:'down',feedUnits:'mm/min',...job})
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=nc?'OpenPlot_XYZ.nc':'OpenPlot_Plan.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ $('jobmsg').textContent='Export · '+job.total.toFixed(2)+' mm cut length'
+ }catch(e){$('jobmsg').textContent=e.message}
+}
+function calculate(){
+ if(!geometry||art.hidden||$('warn').textContent)throw Error('Place artwork inside the mat first.')
+ const root=geometry,v=root.getAttribute('viewBox')?.trim().split(/[ ,]+/).map(Number)
+ if(!v||v.length!==4||!v.every(Number.isFinite)||v[2]<=0||v[3]<=0||root.hasAttribute('preserveAspectRatio')||root.querySelector('[transform], [style], [clip-path], [mask], [display], [visibility]')||root.hasAttribute('transform')||root.hasAttribute('style'))throw Error('Use an SVG with a viewBox and no transforms or custom styles.')
+ const scale=Math.min(num('w')/v[2],num('h')/v[3]),ox=num('x')+(num('w')-v[2]*scale)/2-v[0]*scale,oy=num('y')+(num('h')-v[3]*scale)/2-v[1]*scale
+ let paths=[],total=0
+ for(const el of root.querySelectorAll('*')){
+ if(['title','desc','g'].includes(el.localName))continue
+ if(el.localName!=='path')throw Error('Convert shapes and text to paths.')
+ let d=(el.getAttribute('d')||'').trim()
+ if(!/^[Mm]/.test(d)||d.slice(1).includes('m'))throw Error('Use absolute subpath starts.')
+ for(let part of d.split(/(?=M)/)){
+ let p=document.createElementNS(root.namespaceURI,'path');p.setAttribute('d',part)
+ let length=p.getTotalLength()*scale,n=Math.ceil(length/.25)
+ total+=length
+ if(!(length>0)||total>20000||paths.length>500)throw Error('Empty or overly complex path.')
+ let points=[]
+ for(let i=0;i<=n;i++){
+ let a=p.getPointAtLength(length*i/n/scale),x=ox+a.x*scale,y=oy+a.y*scale
+ if(x<-.001||x>114.001||y<-.001||y>165.001)throw Error('Contour outside the mat.')
+ points.push([x,y])
+ }
+ paths.push(points)
+ }}
+ if(!paths.length)throw Error('No contours.')
+ return {paths,total}
+}
+$('simulate').onclick=()=>{
+ resetPreview()
+ try{
+ let {paths,total,travel,order,feed}=planned()
+ canvas.hidden=false
+ $('pathstats').textContent=order.length+' contours · '+total.toFixed(1)+' mm cut · '+travel.toFixed(1)+' mm travel from top left · '+(60*total/feed).toFixed(1)+' s ideal cutting time'
+ ctx.setTransform(6,0,0,6,0,0);ctx.clearRect(0,0,114,165);ctx.strokeStyle='#ff6337';ctx.lineWidth=.65
+ ctx.save();ctx.strokeStyle='#795432';ctx.lineWidth=.32;ctx.setLineDash([1.2,1]);let pos=[0,0]
+ for(const l of paths){ctx.beginPath();ctx.moveTo(...pos);ctx.lineTo(...l[0]);ctx.stroke();pos=l.at(-1)}
+ ctx.restore()
+ let start=performance.now(),index=0,offset=1
+ function tick(now){
+ let limit=Math.max(1,Math.floor((now-start)*Math.max(.18,total/1500))),count=0
+ while(index<paths.length&&count++<limit){
+ let line=paths[index];ctx.beginPath();ctx.moveTo(...line[offset-1]);ctx.lineTo(...line[offset++]);ctx.stroke()
+ if(offset>=line.length){index++;offset=1}
+ }
+ start=now
+ if(index<paths.length)frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+ }catch(e){$('pathstats').textContent=e.message}
+}
+$('stop').onclick=resetPreview
+function exportSvg(w,h,v,paths){
+ if(![w,h,...v].every(Number.isFinite)||w<=0||h<=0||w>114||h>165||v.length!==4||v[2]<=0||v[3]<=0||!paths.length)throw Error('Invalid dimensions.')
+ for(const d of paths){
+ if(!/^M[0-9eE+.,\sMmLlHhVvCcSsQqTtAaZz-]+$/.test(d)||!/[zZ]$/.test(d)||d.slice(1).match(/[mM]/)||/[zZ]/.test(d.slice(0,-1)))throw Error('Export requires closed paths with absolute M starts.')
+ }
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'mm" height="'+h+'mm" viewBox="'+v.join(' ')+'"><path fill="#107665" fill-rule="evenodd" d="'+paths.join(' ')+'"/></svg>'
+}
+$('export').onclick=()=>{
+ try{
+ const {paths}=calculate()
+ const v=geometry.getAttribute('viewBox').trim().split(/[ ,]+/).map(Number)
+ const parts=Array.from(geometry.querySelectorAll('path')).flatMap(p=>p.getAttribute('d').split(/(?=M)/).map(s=>s.trim()))
+ const svg=exportSvg(num('w'),num('h'),v,parts)
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
+ a.download='OpenPlot_'+num('w')+'x'+num('h')+'mm.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ $('feedback').textContent=paths.length+' contours · SVG page '+num('w')+' × '+num('h')+' mm. Check dimensions after import.'
+ }catch(e){$('feedback').textContent=e.message}
+}
+</script></html>
